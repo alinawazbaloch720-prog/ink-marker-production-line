@@ -1,0 +1,7 @@
+flask
+matplotlib
+influxdb-client
+plotly
+pandas
+numpy
+gunicorn

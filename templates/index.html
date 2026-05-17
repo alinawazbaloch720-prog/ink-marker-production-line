@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>Industrial Ink Marker HMI</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+<body>
+
+<div class="header">
+    <h1>INDUSTRIAL INK MARKER PRODUCTION LINE</h1>
+</div>
+
+<div class="dashboard">
+
+    <div class="card">
+        <h2>Good Parts</h2>
+        <div id="good" class="metric">0</div>
+    </div>
+
+    <div class="card">
+        <h2>Rejected Parts</h2>
+        <div id="reject" class="metric">0</div>
+    </div>
+
+    <div class="card">
+        <h2>Temperature</h2>
+        <div id="temperature" class="metric">0</div>
+    </div>
+
+    <div class="card">
+        <h2>Machine State</h2>
+        <div id="machine_state" class="machine-state">Standby</div>
+    </div>
+
+    <div class="card">
+        <h2>Alarm</h2>
+        <div id="alarm" class="alarm-green">NORMAL</div>
+    </div>
+
+</div>
+
+<div class="controls">
+
+    <button onclick="startLine()">START</button>
+    <button onclick="stopLine()">STOP</button>
+    <button onclick="resetLine()">RESET</button>
+
+</div>
+
+<div class="factory-layout">
+
+    <div class="station">Barrel Station</div>
+    <div class="station">Ink Station</div>
+    <div class="station">Tip Station</div>
+    <div class="station">Assembly</div>
+    <div class="station">Packaging</div>
+
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+
+</body>
+</html>
