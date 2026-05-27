@@ -1,55 +1,120 @@
+import random
 import matplotlib.pyplot as plt
-    labels = [
-        "BARREL",
-        "INK",
-        "TIP",
-        "ASSEMBLY",
-        "PACKAGING"
-    ]
+import matplotlib.patches as mpatches
+from matplotlib.animation import FuncAnimation
+from marker_production_line import ProductionLine
 
-    for x, label in zip(stations, labels):
+line = ProductionLine()
 
-        ax.add_patch(
-            plt.Rectangle((x, 2), 1, 1, fill=True)
-        )
+fig, ax = plt.subplots(figsize=(13, 6))
+fig.patch.set_facecolor("#1a1a2e")
+ax.set_facecolor("#16213e")
 
-        ax.text(x + 0.1, 3.3, label)
+good    = 0
+rejects = 0
+items   = []
 
-    if random.random() < 0.8:
+STATIONS = [
+    {"x": 1.0,  "label": "BARREL"},
+    {"x": 3.0,  "label": "INK"},
+    {"x": 5.0,  "label": "TIP"},
+    {"x": 7.5,  "label": "ASSEMBLY"},
+    {"x": 10.0, "label": "PACKAGING"},
+]
 
-        quality = "GOOD"
+REJECT_BIN_X = 11.95
 
-        if random.random() < 0.15:
-            quality = "BAD"
 
-        items.append({
-            "x": 0,
-            "quality": quality
-        })
+def update(frame):
+    global good, rejects, items
+
+    state   = line.run_cycle()
+    good    = state["good"]
+    rejects = state["reject"]
+    alarm   = state["alarm"]
+
+    if random.random() < 0.75:
+        quality = "BAD" if random.random() < 0.12 else "GOOD"
+        items.append({"x": 0.0, "quality": quality, "dropping": False, "drop_y": 2.5})
 
     for item in items:
+       
+        if item["quality"] == "BAD" and item["x"] >= 9.0:
+            item["dropping"] = True
 
-        item["x"] += 0.15
+        if item["dropping"]:
+            item["x"]      += 0.06             
+            item["drop_y"] -= 0.18               
+        else:
+            item["x"] += 0.18
 
-        color = "lime"
+   
+    items = [
+        it for it in items
+        if it["x"] <= 12.5 and it["drop_y"] > 0.3   
+    ]
 
-        if item["quality"] == "BAD":
-            color = "red"
+    ax.clear()
+    ax.set_facecolor("#16213e")
+    ax.set_xlim(0, 13)
+    ax.set_ylim(0, 6)
+    ax.axis("off")
 
-        ax.scatter(item["x"], 2.5, s=300, c=color)
+    title = f"  INK MARKER FACTORY   |   GOOD: {good}   |   REJECTED: {rejects}  "
+    if alarm:
+        ax.set_title(title + "  ⚠ ALARM ACTIVE", color="red",
+                     fontsize=13, fontweight="bold", pad=10,
+                     backgroundcolor="#3d0000")
+    else:
+        ax.set_title(title, color="#00ff88",
+                     fontsize=13, fontweight="bold", pad=10)
 
-        if item["quality"] == "BAD" and item["x"] > 5:
+    ax.plot([0, 13], [2.5, 2.5], color="#555577", linewidth=8, zorder=1)
+    ax.plot([0, 13], [2.5, 2.5], color="#333355", linewidth=6, zorder=1,
+            linestyle="--", dashes=(8, 6))
 
-            ax.scatter(item["x"], 1, s=300, c="red")
-            rejects += 1
-            item["x"] = 100
+    reject_patch = mpatches.FancyBboxPatch(
+        (11.2, 0.3), 1.5, 1.2,
+        boxstyle="round,pad=0.1",
+        linewidth=1, edgecolor="#ff4444", facecolor="#3d0000"
+    )
+    ax.add_patch(reject_patch)
+    ax.text(11.95, 0.95, "REJECT\nBIN", color="#ff4444",
+            fontsize=7, ha="center", va="center", fontweight="bold")
 
-        elif item["x"] > 11:
+    for st in STATIONS:
+        sx     = st["x"]
+        colour = "#cc3300" if alarm else "#006633"
+        box    = mpatches.FancyBboxPatch(
+            (sx - 0.45, 3.0), 1.1, 1.0,
+            boxstyle="round,pad=0.08",
+            linewidth=1.5, edgecolor="#aaaacc", facecolor=colour
+        )
+        ax.add_patch(box)
+        ax.text(sx + 0.1, 3.5, st["label"],
+                color="white", fontsize=7.5, fontweight="bold",
+                ha="center", va="center")
+        led_colour = "#ff2200" if alarm else "#00ff66"
+        ax.scatter([sx + 0.1], [4.25], s=60, c=led_colour, zorder=5)
 
-            good += 1
-            item["x"] = 100
+   
+    for item in items:
+        ix = item["x"]
+        if item["dropping"]:
+            ax.scatter([ix], [item["drop_y"]], s=220, c="#ff2200",
+                       edgecolors="white", linewidths=0.5, zorder=4)   # ← CHANGED
+        else:
+            ax.scatter([ix], [2.5], s=220, c="#00cc44",
+                       edgecolors="white", linewidths=0.5, zorder=4)
+
+    kpi_text = (
+        f"Temp: {state['temperature']} °C\n"
+        f"Alarm: {'YES ⚠' if alarm else 'No'}"
+    )
+    ax.text(0.2, 0.4, kpi_text, color="#aaaaff",
+            fontsize=8, va="bottom", family="monospace")
 
 
-ani = FuncAnimation(fig, update, interval=100)
-
+ani = FuncAnimation(fig, update, interval=120, cache_frame_data=False)
+plt.tight_layout()
 plt.show()

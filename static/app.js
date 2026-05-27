@@ -6,7 +6,10 @@ async function updateDashboard() {
     document.getElementById('good').innerText = data.good;
     document.getElementById('reject').innerText = data.reject;
     document.getElementById('temperature').innerText = data.temperature + ' °C';
-    document.getElementById('machine_state').innerText = data.machine_state;
+    document.getElementById('machine_state').innerText = data.state;
+
+    document.getElementById('defect_reason').innerText =
+    data.defect_reason;
 
     const alarm = document.getElementById('alarm');
 
