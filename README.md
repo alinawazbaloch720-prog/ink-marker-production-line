@@ -1,3 +1,4 @@
+
 # 🏭 Industrial Ink Marker Production Line
 
 > A full-stack industrial automation simulation built with Python, Flask, Matplotlib, InfluxDB, and Grafana.
@@ -287,3 +288,5 @@ On some systems Matplotlib needs a display backend. Try: `pip install pyqt5` or 
 ## 📄 License
 
 This project was created for educational purposes as part of an industrial automation course.
+# ink-marker-production-line
+>>>>>>> 031b4167757c1ef10a87fe51a787e8c3124c7bd7
